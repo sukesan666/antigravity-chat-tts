@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chat TTS 設定</title>
+    <style>
+      :root {
+        --bg-primary: var(--color-background-primary, #ffffff);
+        --bg-secondary: var(--color-background-secondary, #f5f6f8);
+        --bg-tertiary: var(--color-background-tertiary, #ebedf0);
+        --text-primary: var(--color-text-primary, #1f1f1f);
+        --text-secondary: var(--color-text-secondary, #5f6368);
+        --text-muted: var(--color-text-tertiary, #80868b);
+        --border-primary: var(--color-border-primary, #dadce0);
+        --border-secondary: var(--color-border-secondary, #e8eaed);
+        --accent: var(--color-ring-primary, #1a73e8);
+        --success-bg: var(--color-background-success, rgba(24, 128, 56, 0.14));
+        --success-text: var(--color-text-success, #188038);
+        --danger-bg: var(--color-background-danger, rgba(217, 48, 37, 0.14));
+        --danger-text: var(--color-text-danger, #d93025);
+        --font: var(--font-sans, system-ui, -apple-system, "Segoe UI", sans-serif);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        padding: 16px;
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: var(--font);
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .container {
+        max-width: 680px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--border-secondary);
+      }
+
+      .title-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .subtitle {
+        font-size: 12px;
+        color: var(--text-secondary);
+      }
+
+      .card {
+        background: var(--bg-secondary);
+        border: 1px solid var(--border-secondary);
+        border-radius: 10px;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      details.card {
+        padding: 0;
+        gap: 0;
+      }
+
+      details.card > summary {
+        list-style: none;
+        cursor: pointer;
+        padding: 12px 14px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        user-select: none;
+      }
+
+      details.card > summary::-webkit-details-marker {
+        display: none;
+      }
+
+      details.card > summary .summary-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        font-weight: 600;
+      }
+
+      details.card > summary .chevron {
+        font-size: 10px;
+        color: var(--text-secondary);
+        transition: transform 0.15s ease;
+        display: inline-block;
+      }
+
+      details.card[open] > summary .chevron {
+        transform: rotate(90deg);
+      }
+
+      details.card .details-body {
+        padding: 12px 14px 14px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        border-top: 1px solid var(--border-secondary);
+      }
+
+      .section-heading {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-secondary);
+        margin: 4px 0 -4px 2px;
+      }
+
+      .card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-title {
+        font-size: 13px;
+        font-weight: 600;
+        margin: 0;
+      }
+
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .field-label {
+        font-size: 12px;
+        color: var(--text-secondary);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      select {
+        width: 100%;
+        padding: 7px 10px;
+        border-radius: 7px;
+        border: 1px solid var(--border-primary);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+      }
+
+      input[type="text"]:focus,
+      input[type="number"]:focus,
+      select:focus {
+        border-color: var(--accent);
+      }
+
+      input[type="range"] {
+        width: 100%;
+        accent-color: var(--accent);
+      }
+
+      input[type="checkbox"].engine-check {
+        width: 15px;
+        height: 15px;
+        accent-color: var(--accent);
+        cursor: pointer;
+        margin: 0;
+      }
+
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      @media (max-width: 480px) {
+        .grid-2 {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .switch {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+        gap: 8px;
+      }
+
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        position: absolute;
+      }
+
+      .slider {
+        width: 38px;
+        height: 22px;
+        background: var(--border-primary);
+        border-radius: 999px;
+        position: relative;
+        transition: background 0.15s ease;
+        flex-shrink: 0;
+      }
+
+      .slider::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #ffffff;
+        transition: transform 0.15s ease;
+      }
+
+      .switch input:checked + .slider {
+        background: var(--accent);
+      }
+
+      .switch input:checked + .slider::after {
+        transform: translateX(16px);
+      }
+
+      .engine-list,
+      .dict-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .engine-item,
+      .dict-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 10px;
+        background: var(--bg-primary);
+        border: 1px solid var(--border-secondary);
+        border-radius: 8px;
+      }
+
+      .engine-item.disabled-row {
+        opacity: 0.55;
+      }
+
+      .engine-left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+      }
+
+      .rank {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+
+      .engine-name {
+        font-weight: 600;
+      }
+
+      .dict-pair {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+        font-size: 12.5px;
+      }
+
+      .dict-src {
+        font-weight: 600;
+        word-break: break-all;
+      }
+
+      .dict-arrow {
+        color: var(--text-muted);
+      }
+
+      .dict-dst {
+        color: var(--text-secondary);
+        word-break: break-all;
+      }
+
+      .dict-add-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr auto;
+        gap: 8px;
+        align-items: center;
+      }
+
+      .last-spoken-box {
+        font-size: 12px;
+        color: var(--text-secondary);
+        background: var(--bg-primary);
+        border: 1px solid var(--border-secondary);
+        border-radius: 7px;
+        padding: 8px 10px;
+        max-height: 60px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .badge {
+        font-size: 11px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-weight: 500;
+        white-space: nowrap;
+      }
+
+      .badge.online {
+        background: var(--success-bg);
+        color: var(--success-text);
+      }
+
+      .badge.offline {
+        background: var(--bg-tertiary);
+        color: var(--text-secondary);
+      }
+
+      .btn {
+        border: 1px solid var(--border-primary);
+        background: var(--bg-primary);
+        color: var(--text-primary);
+        border-radius: 7px;
+        padding: 6px 11px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: opacity 0.12s ease, background 0.12s ease;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: var(--bg-tertiary);
+      }
+
+      .btn:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn.primary:hover:not(:disabled) {
+        opacity: 0.9;
+        background: var(--accent);
+      }
+
+      .btn.danger {
+        color: var(--danger-text);
+      }
+
+      .btn.icon {
+        padding: 4px 8px;
+        font-size: 11px;
+      }
+
+      .btn-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .status-bar {
+        font-size: 12px;
+        color: var(--text-secondary);
+        min-height: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .status-saved {
+        color: var(--success-text);
+      }
+
+      .status-error {
+        color: var(--danger-text);
+      }
+
+      .loading {
+        padding: 32px 12px;
+        text-align: center;
+        color: var(--text-secondary);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loading" class="loading">設定を読み込み中...</div>
+
+    <div id="app" class="container hidden">
+      <div class="header">
+        <div class="title-wrap">
+          <h1>Chat TTS 設定</h1>
+          <div class="subtitle">返答完了時の自動読み上げ</div>
+        </div>
+        <label class="switch" title="自動読み上げの ON / OFF">
+          <input type="checkbox" id="enabled" />
+          <span class="slider"></span>
+          <span id="enabled-label">ON</span>
+        </label>
+      </div>
+
+      <!-- Playback & Volume -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">音量・再生コントロール</h2>
+          <div class="btn-group">
+            <button id="replay-btn" class="btn">直前の返答を再生</button>
+            <button id="test-stop-btn" class="btn">停止</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="volume">
+            <span>音量</span>
+            <span id="volume-val">100%</span>
+          </label>
+          <input type="range" id="volume" min="0" max="1.5" step="0.05" />
+        </div>
+
+        <div id="last-spoken-box" class="last-spoken-box hidden"></div>
+
+        <div class="row">
+          <input
+            type="text"
+            id="test-text"
+            value="テストです。Antigravity のチャット読み上げ設定が正常に動作しています。"
+          />
+          <button id="test-play-btn" class="btn primary">テスト再生</button>
+        </div>
+      </div>
+
+      <!-- Engine priority & status -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">エンジン優先順と有効 / 無効</h2>
+          <button id="refresh-btn" class="btn">再検出</button>
+        </div>
+        <div class="subtitle">チェックを外したエンジンはフォールバック対象から除外されます</div>
+        <div id="engine-list" class="engine-list"></div>
+      </div>
+
+      <!-- Filter settings -->
+      <div class="card">
+        <h2 class="card-title">読み上げフィルタ</h2>
+        <div class="row">
+          <div>
+            <div style="font-weight: 500">コードブロックを飛ばす</div>
+            <div class="subtitle">``` で囲まれたコードや長いファイルパスを読み上げない</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="skip-code" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label class="field-label" for="max-chars">
+              <span>最大読み上げ文字数</span>
+              <span id="max-chars-val">200文字</span>
+            </label>
+            <input type="range" id="max-chars" min="0" max="1000" step="20" />
+            <div class="subtitle">0 にすると無制限で全文読み上げ</div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="truncate-suffix">省略時の語尾</label>
+            <input type="text" id="truncate-suffix" placeholder="例: 。以下、省略します。" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Pronunciation dictionary -->
+      <details id="dict-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>読み上げ辞書（置換ルール）</span>
+          <span id="dict-count" class="badge offline">0件</span>
+        </summary>
+        <div class="details-body">
+          <div class="dict-add-row">
+            <input type="text" id="dict-src-input" placeholder="元の表記（例: GitHub）" />
+            <input type="text" id="dict-dst-input" placeholder="読み方（例: ギットハブ）" />
+            <button id="dict-add-btn" class="btn primary">追加</button>
+          </div>
+          <div id="dict-list" class="dict-list"></div>
+        </div>
+      </details>
+
+      <div class="section-heading">各エンジンの詳細設定（クリックで開閉）</div>
+
+      <!-- AivisSpeech -->
+      <details id="aivis-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>AivisSpeech</span>
+          <span id="aivis-badge" class="badge offline">未起動</span>
+        </summary>
+        <div class="details-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="aivis-speaker-select">話者（起動時に自動取得）</label>
+              <select id="aivis-speaker-select"></select>
+              <input type="number" id="aivis-speaker-manual" placeholder="空欄で自動選択" class="hidden" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="aivis-speed">
+                <span>話速</span>
+                <span id="aivis-speed-val">1.10x</span>
+              </label>
+              <input type="range" id="aivis-speed" min="0.5" max="2.0" step="0.05" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="aivis-url">API URL</label>
+            <input type="text" id="aivis-url" />
+          </div>
+        </div>
+      </details>
+
+      <!-- VOICEVOX -->
+      <details id="vv-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>VOICEVOX</span>
+          <span id="vv-badge" class="badge offline">未起動</span>
+        </summary>
+        <div class="details-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="vv-speaker-select">話者（起動時に自動取得）</label>
+              <select id="vv-speaker-select"></select>
+              <input type="number" id="vv-speaker-manual" placeholder="例: 3（ずんだもん）" class="hidden" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="vv-speed">
+                <span>話速</span>
+                <span id="vv-speed-val">1.10x</span>
+              </label>
+              <input type="range" id="vv-speed" min="0.5" max="2.0" step="0.05" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="vv-url">API URL</label>
+            <input type="text" id="vv-url" />
+          </div>
+        </div>
+      </details>
+
+      <!-- SHAREVOX -->
+      <details id="sv-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>SHAREVOX</span>
+          <span id="sv-badge" class="badge offline">未起動</span>
+        </summary>
+        <div class="details-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="sv-speaker-select">話者（起動時に自動取得）</label>
+              <select id="sv-speaker-select"></select>
+              <input type="number" id="sv-speaker-manual" placeholder="空欄で自動選択" class="hidden" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="sv-speed">
+                <span>話速</span>
+                <span id="sv-speed-val">1.10x</span>
+              </label>
+              <input type="range" id="sv-speed" min="0.5" max="2.0" step="0.05" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sv-url">API URL</label>
+            <input type="text" id="sv-url" />
+          </div>
+        </div>
+      </details>
+
+      <!-- COEIROINK -->
+      <details id="co-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>COEIROINK (v2)</span>
+          <span id="co-badge" class="badge offline">未起動</span>
+        </summary>
+        <div class="details-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="co-speaker-select">話者（起動時に自動取得）</label>
+              <select id="co-speaker-select"></select>
+              <input type="text" id="co-uuid-manual" placeholder="speakerUuid（空欄で自動選択）" class="hidden" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="co-speed">
+                <span>話速</span>
+                <span id="co-speed-val">1.10x</span>
+              </label>
+              <input type="range" id="co-speed" min="0.5" max="2.0" step="0.05" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="co-url">API URL</label>
+              <input type="text" id="co-url" />
+            </div>
+            <div class="field" id="co-style-manual-wrap">
+              <label class="field-label" for="co-style-manual">styleId（手動時）</label>
+              <input type="number" id="co-style-manual" min="0" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <!-- Style-Bert-VITS2 -->
+      <details id="sbv2-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>Style-Bert-VITS2</span>
+          <span id="sbv2-badge" class="badge offline">未起動</span>
+        </summary>
+        <div class="details-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="sbv2-model-select">モデル</label>
+              <select id="sbv2-model-select"></select>
+              <input type="number" id="sbv2-model-manual" min="0" placeholder="model_id (例: 0)" class="hidden" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="sbv2-speaker-select">話者</label>
+              <select id="sbv2-speaker-select"></select>
+              <input type="number" id="sbv2-speaker-manual" min="0" placeholder="speaker_id (例: 0)" class="hidden" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="sbv2-style-select">スタイル</label>
+              <select id="sbv2-style-select"></select>
+              <input type="text" id="sbv2-style-manual" placeholder="Neutral" class="hidden" />
+            </div>
+            <div class="field">
+              <label class="field-label" for="sbv2-speed">
+                <span>話速</span>
+                <span id="sbv2-speed-val">1.00x</span>
+              </label>
+              <input type="range" id="sbv2-speed" min="0.5" max="2.0" step="0.05" />
+            </div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="sbv2-url">API URL</label>
+            <input type="text" id="sbv2-url" />
+          </div>
+        </div>
+      </details>
+
+      <!-- edge-tts -->
+      <details id="edge-details" class="card">
+        <summary>
+          <span class="summary-left"><span class="chevron">▶</span>edge-tts（フォールバック）</span>
+          <span class="badge online">利用可能</span>
+        </summary>
+        <div class="details-body">
+          <div class="grid-2">
+            <div class="field">
+              <label class="field-label" for="edge-voice">音声</label>
+              <select id="edge-voice"></select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="edge-rate">話速（例: +10%, -5%）</label>
+              <input type="text" id="edge-rate" placeholder="+10%" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <div class="status-bar">
+        <span id="status-msg">変更は自動保存されます</span>
+      </div>
+    </div>
+
+    <!-- __APP_BUNDLE__ -->
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "chat-tts": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python scripts/hook.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

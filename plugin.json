@@ -1,0 +1,13 @@
+{
+  "name": "chat-tts",
+  "displayName": "Chat TTS",
+  "description": "Configure automatic text-to-speech playback for Antigravity chat replies using AivisSpeech, VOICEVOX, SHAREVOX, COEIROINK, Style-Bert-VITS2, or edge-tts.",
+  "version": "1.2.0",
+  "logo": "assets/logo.svg",
+  "repository": "https://github.com/sukesan666/antigravity-chat-tts",
+  "suggestedPrompts": [
+    "Open the Chat TTS settings panel",
+    "Test the current TTS voice settings",
+    "Switch TTS priority to VOICEVOX first"
+  ]
+}
